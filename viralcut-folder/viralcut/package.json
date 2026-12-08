@@ -1,0 +1,20 @@
+{
+  "name": "viralcut",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automatic video clipper that finds viral moments in UGC footage and cuts them at high quality.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0",
+    "multer": "^2.0.1"
+  }
+}

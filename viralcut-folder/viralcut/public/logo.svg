@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 40" role="img" aria-label="ViralCut">
+  <rect width="168" height="40" rx="8" fill="#08080b"/>
+  <text x="10" y="26" font-family="Impact, 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-size="21" letter-spacing="0.4" fill="#f5f5f7">VIRAL</text>
+  <text x="78" y="26" font-family="Impact, 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-size="21" letter-spacing="0.4" fill="#d4ff3f">CUT</text>
+  <rect x="10" y="31" width="148" height="2.4" fill="#d4ff3f" opacity="0.85"/>
+  <rect x="72" y="4" width="3" height="5" fill="#d4ff3f" opacity="0.7"/>
+  <rect x="141" y="10" width="3" height="9" fill="#ff3d81" opacity="0.75"/>
+</svg>

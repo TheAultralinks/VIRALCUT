@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ViralCut — automatic UGC clipper</title>
+<meta name="description" content="Drop a raw UGC video and get the most clippable moments cut to vertical, instantly." />
+<link rel="stylesheet" href="/styles.css?v=5" />
+<link rel="icon" href="/logo.svg" type="image/svg+xml" />
+</head>
+<body>
+<div class="grid-glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-word">VIRALCUT</span>
+    <span class="brand-tag">UGC auto-clipper</span>
+  </div>
+  <span class="status-chip" id="engineChip">audio engine ready</span>
+</header>
+
+<main>
+  <section class="hero" id="stageUpload">
+    <p class="eyebrow">Automatic clipper</p>
+    <h1>Find the moments that <em>stop the scroll</em>.</h1>
+    <p class="lede">
+      Drop a raw take. ViralCut listens for the spikes, the payoffs and the fast cuts,
+      then exports them vertical at full quality — no timeline, no scrubbing.
+    </p>
+
+    <div class="dropzone" id="drop" tabindex="0" role="button" aria-label="Drop a video or choose a file">
+      <div class="drop-inner">
+        <span class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4m0 0 4 4m-4-4-4 4" />
+            <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+          </svg>
+        </span>
+        <p class="drop-title">Drop your footage here</p>
+        <p class="drop-sub">mp4 · mov · webm · up to 500 MB</p>
+        <div class="drop-actions">
+          <button class="btn primary" id="pick" type="button">Choose video</button>
+          <button class="btn ghost" id="sample" type="button">Use sample footage</button>
+        </div>
+      </div>
+      <div class="drop-progress" id="uploadProgress" hidden>
+        <div class="drop-progress-head">
+          <span id="uploadLabel">Uploading</span>
+          <span class="mono" id="uploadPct">0%</span>
+        </div>
+        <div class="bar"><span id="uploadBar"></span></div>
+        <p class="drop-sub">Keep this tab open while the footage transfers.</p>
+      </div>
+    </div>
+
+    <input type="file" id="file" accept="video/*" hidden />
+
+    <ul class="features">
+      <li><span class="dot lime"></span><b>Audio-scored moments</b><span>loudness, dynamics and cuts, ranked in seconds</span></li>
+      <li><span class="dot pink"></span><b>Vertical by default</b><span>9:16, 1:1 or 16:9 re-cut from your master file</span></li>
+      <li><span class="dot steel"></span><b>Full-quality exports</b><span>loudness-normalised H.264 ready for every feed</span></li>
+    </ul>
+  </section>
+
+  <section class="analyzing" id="stageAnalyzing" hidden>
+    <div class="analyzing-head">
+      <div>
+        <p class="eyebrow">Analysing</p>
+        <h2 id="analyzingTitle">Listening to your footage…</h2>
+      </div>
+      <span class="mono big" id="analyzingPct">0%</span>
+    </div>
+    <div class="bar large"><span id="analyzingBar"></span></div>
+    <ol class="steps" id="steps">
+      <li data-step="audio"><span class="tick"></span>Decode audio</li>
+      <li data-step="scenes"><span class="tick"></span>Scan cuts</li>
+      <li data-step="thumbs"><span class="tick"></span>Score windows</li>
+      <li data-step="ai"><span class="tick"></span>Rank moments</li>
+    </ol>
+    <p class="analyzing-stage" id="analyzingStage">Reading the video</p>
+    <p class="analyzing-error" id="analyzingError" hidden></p>
+  </section>
+
+  <section class="results" id="stageResults" hidden>
+    <div class="results-head">
+      <div>
+        <p class="eyebrow">Viral moments</p>
+        <h2 id="resultsTitle">Moments found</h2>
+        <p class="results-sub" id="resultsSub"></p>
+      </div>
+      <button class="btn ghost" id="newVideo" type="button">New video</button>
+    </div>
+
+    <div class="studio">
+      <div class="panel player-panel">
+        <div class="player-frame">
+          <video id="sourcePlayer" controls playsinline preload="metadata"></video>
+        </div>
+        <div class="wave-wrap">
+          <canvas id="wave" height="96" aria-label="Audio activity of the video"></canvas>
+          <div class="wave-regions" id="waveRegions"></div>
+        </div>
+        <div class="legend">
+          <span><i class="swatch lime"></i>clip window</span>
+          <span><i class="swatch pink"></i>cut</span>
+          <span class="mono" id="playhead">0:00 / 0:00</span>
+        </div>
+        <dl class="meta-grid" id="metaGrid"></dl>
+      </div>
+
+      <div class="panel clips-panel">
+        <div class="clips-head">
+          <h3>Ranked cuts</h3>
+          <p>Click a moment to preview its framing.</p>
+        </div>
+        <div class="moment-list" id="moments"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="credit">
+    <span class="credit-lockup" aria-label="ViralCut">
+      <span class="credit-word">VIRAL<b>CUT</b></span>
+      <span class="credit-rule"></span>
+    </span>
+    <span class="credit-copy">
+      <b>Made by the ViralCut team</b>
+      <span>Design &amp; engineering · © 2026</span>
+    </span>
+  </div>
+  <div class="foot-notes">
+    <span>ViralCut runs ffmpeg locally in this session.</span>
+    <span id="aiFoot">Hook lines are generated only when a model key is configured.</span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow" id="modalEyebrow">Moment</p>
+        <h3 id="modalTitle">Preview</h3>
+      </div>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="Close preview">✕</button>
+    </header>
+    <div class="modal-stage aspect-916" id="modalStage">
+      <video id="modalVideo" playsinline></video>
+      <div class="caption-preview" id="captionPreview" hidden aria-hidden="true"></div>
+    </div>
+    <div class="modal-controls">
+      <div class="seg" id="modalSeg" role="group" aria-label="Preview format">
+        <button data-format="9:16" class="on" type="button">9:16</button>
+        <button data-format="1:1" type="button">1:1</button>
+        <button data-format="16:9" type="button">16:9</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="modalReplay" type="button">Replay</button>
+        <button class="btn primary" id="modalExport" type="button">Export clip</button>
+      </div>
+    </div>
+    <div class="modal-tools">
+      <section class="tool-block">
+        <div class="tool-head">
+          <h4>Clip length</h4>
+          <span class="mono" id="trimReadout">0.0s</span>
+        </div>
+        <div class="trim-row">
+          <span class="trim-label">In</span>
+          <button class="chip" type="button" data-which="start" data-delta="-2" aria-label="Move the start 2 seconds earlier">−2s</button>
+          <input class="trim-range" id="trimStart" type="range" min="0" max="10" step="0.1" aria-label="Clip start" />
+          <button class="chip" type="button" data-which="start" data-delta="2" aria-label="Move the start 2 seconds later">+2s</button>
+          <span class="mono trim-value" id="trimStartVal">0:00</span>
+        </div>
+        <div class="trim-row">
+          <span class="trim-label">Out</span>
+          <button class="chip" type="button" data-which="end" data-delta="-2" aria-label="Shorten the clip by 2 seconds">−2s</button>
+          <input class="trim-range" id="trimEnd" type="range" min="0" max="10" step="0.1" aria-label="Clip end" />
+          <button class="chip" type="button" data-which="end" data-delta="2" aria-label="Extend the clip by 2 seconds">+2s</button>
+          <span class="mono trim-value" id="trimEndVal">0:00</span>
+        </div>
+        <div class="trim-quick">
+          <button class="chip" type="button" data-which="end" data-delta="10">Out +10s</button>
+          <button class="chip" type="button" data-which="end" data-delta="30">Out +30s</button>
+          <button class="chip" type="button" data-which="start" data-delta="-10">In −10s</button>
+          <button class="chip" type="button" data-which="start" data-delta="10">In +10s</button>
+        </div>
+        <div class="trim-foot">
+          <p>Pull the handles past the suggested moment any time — the export follows exactly what you set.</p>
+          <button class="btn ghost small" id="trimAuto" type="button">Auto</button>
+        </div>
+      </section>
+
+      <section class="tool-block">
+        <div class="tool-head">
+          <h4>Lyrics &amp; captions</h4>
+          <label class="switch">
+            <input type="checkbox" id="captionToggle" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="switch-text">Burn in</span>
+          </label>
+        </div>
+        <div class="caption-body" id="captionBody" hidden>
+          <div class="caption-row">
+            <select class="select" id="captionStyle" aria-label="Caption style">
+              <option value="pop">Lime sweep</option>
+              <option value="pink">Hot pink sweep</option>
+              <option value="box">Highlight box</option>
+            </select>
+            <button class="btn ghost small" id="captionAuto" type="button">Auto lyrics</button>
+          </div>
+          <textarea id="captionText" class="caption-text" rows="4" spellcheck="true" placeholder="Type or paste the lyrics, one line per caption. ViralCut times every word to the audio."></textarea>
+          <p class="caption-hint" id="captionHint">Words are timed to the speech, so silence never gets a caption.</p>
+          <ol class="caption-lines" id="captionLines"></ol>
+        </div>
+      </section>
+    </div>
+
+    <p class="modal-note" id="modalNote">Framing preview — the exported file is re-cut at full resolution.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="/app.js?v=9" type="module"></script>
+</body>
+</html>
